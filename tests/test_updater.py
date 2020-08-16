@@ -5,10 +5,10 @@ import tempfile
 
 import pytest
 
-from ae.console import get_user_data_path
+from ae.paths import user_data_path
 from ae.updater import (
     MOVES_SRC_FOLDER_NAME, OVERWRITES_SRC_FOLDER_NAME, UPDATER_MODULE_NAME, BOOTSTRAP_MODULE_NAME,
-    check_local_moves, check_local_overwrites, check_local_updates, check_local_bootstraps, check_all)
+    check_moves, check_overwrites, check_local_updates, check_local_bootstraps, check_all)
 
 FILE0 = 'app.ini'
 CONTENT0 = "TEST FILE0 CONTENT"
@@ -59,7 +59,7 @@ class TestFileUpdates:
             assert os.path.exists(src_file_path)
             assert not os.path.exists(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir)))
 
-        check_local_moves(src_folder=src_dir, dst_folder=dst_dir)
+        check_moves(src_folder=src_dir, dst_folder=dst_dir)
 
         if MOVES_SRC_FOLDER_NAME in src_dir:
             for src_file_path in files_to_move:
@@ -76,7 +76,7 @@ class TestFileUpdates:
             dst_file = os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))
             assert dst_file == dst_block_file or not os.path.exists(dst_file)
 
-        check_local_moves(src_folder=src_dir, dst_folder=dst_dir)
+        check_moves(src_folder=src_dir, dst_folder=dst_dir)
 
         if MOVES_SRC_FOLDER_NAME in src_dir:
             assert os.path.exists(files_to_move[0])
@@ -97,7 +97,7 @@ class TestFileUpdates:
             assert os.path.exists(src_file_path)
             assert not os.path.exists(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir)))
 
-        check_local_overwrites(src_folder=src_dir, dst_folder=dst_dir)
+        check_overwrites(src_folder=src_dir, dst_folder=dst_dir)
 
         if OVERWRITES_SRC_FOLDER_NAME in src_dir:
             for src_file_path in files_to_move:
@@ -114,7 +114,7 @@ class TestFileUpdates:
             dst_file = os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))
             assert dst_file == dst_block_file or not os.path.exists(dst_file)
 
-        check_local_overwrites(src_folder=src_dir, dst_folder=dst_dir)
+        check_overwrites(src_folder=src_dir, dst_folder=dst_dir)
 
         if OVERWRITES_SRC_FOLDER_NAME in src_dir:
             assert not os.path.exists(files_to_move[0])
@@ -187,11 +187,30 @@ class TestCheckAll:
 
     def test_file_moves_to_user_dir_via_check_all(self, files_to_move):
         src_dir = os.path.dirname(files_to_move[0])
-        dst_dir = get_user_data_path()
+        dst_dir = user_data_path()
 
         moved = list()
         try:
-            moved += check_all(src_folder=src_dir)
+            moved += check_all(move_src_folder=src_dir)
+
+            for src_file_path in files_to_move:
+                assert not os.path.exists(src_file_path)
+                assert os.path.exists(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir)))
+        finally:
+            for dst_file_path in moved:
+                dst_path = os.path.relpath(dst_file_path, dst_dir)
+                if os.path.exists(dst_file_path):
+                    os.remove(dst_file_path)
+                    if dst_path != os.path.basename(dst_file_path):
+                        shutil.rmtree(os.path.dirname(dst_file_path))
+
+    def test_file_overwrites_to_user_dir_via_check_all(self, files_to_move):
+        src_dir = os.path.dirname(files_to_move[0])
+        dst_dir = user_data_path()
+
+        moved = list()
+        try:
+            moved += check_all(over_src_folder=src_dir)
 
             for src_file_path in files_to_move:
                 assert not os.path.exists(src_file_path)

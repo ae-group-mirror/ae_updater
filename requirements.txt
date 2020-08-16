@@ -1,2 +1,2 @@
-kivy
-ae_console
+ae_paths
+ae_inspector
