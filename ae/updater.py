@@ -45,7 +45,7 @@ from ae.paths import move_path, Collector       # type: ignore
 from ae.inspector import module_callable        # type: ignore
 
 
-__version__ = '0.1.2'
+__version__ = '0.1.3'
 
 
 MOVES_SRC_FOLDER_NAME = 'ae_updater_moves'
