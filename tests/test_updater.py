@@ -54,7 +54,9 @@ class TestFileUpdates:
             assert os.path.exists(src_file_path)
             assert not os.path.exists(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir)))
 
-        check_moves(src_folder=src_dir, dst_folder=dst_dir)
+        moved_to_files = check_moves(src_folder=src_dir, dst_folder=dst_dir)
+        for src_file_path in files_to_move:
+            assert os.path.normpath(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in moved_to_files
 
         if MOVES_SRC_FOLDER_NAME in src_dir:
             for src_file_path in files_to_move:
@@ -71,7 +73,7 @@ class TestFileUpdates:
             dst_file = os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))
             assert dst_file == dst_block_file or not os.path.exists(dst_file)
 
-        check_moves(src_folder=src_dir, dst_folder=dst_dir)
+        assert len(check_moves(src_folder=src_dir, dst_folder=dst_dir)) == 1
 
         if MOVES_SRC_FOLDER_NAME in src_dir:
             assert os.path.exists(files_to_move[0])
@@ -92,7 +94,9 @@ class TestFileUpdates:
             assert os.path.exists(src_file_path)
             assert not os.path.exists(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir)))
 
-        check_overwrites(src_folder=src_dir, dst_folder=dst_dir)
+        moved_to_files = check_overwrites(src_folder=src_dir, dst_folder=dst_dir)
+        for src_file_path in files_to_move:
+            assert os.path.normpath(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in moved_to_files
 
         if OVERWRITES_SRC_FOLDER_NAME in src_dir:
             for src_file_path in files_to_move:
@@ -109,7 +113,9 @@ class TestFileUpdates:
             dst_file = os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))
             assert dst_file == dst_block_file or not os.path.exists(dst_file)
 
-        check_overwrites(src_folder=src_dir, dst_folder=dst_dir)
+        moved_to_files = check_overwrites(src_folder=src_dir, dst_folder=dst_dir)
+        for src_file_path in files_to_move:
+            assert os.path.normpath(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in moved_to_files
 
         if OVERWRITES_SRC_FOLDER_NAME in src_dir:
             assert not os.path.exists(files_to_move[0])

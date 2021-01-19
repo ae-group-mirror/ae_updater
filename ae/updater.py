@@ -41,11 +41,11 @@ app instances if you want to update ony :ref:`config-variables`, like
 import os
 from typing import List
 
-from ae.paths import move_path, Collector       # type: ignore
-from ae.inspector import module_callable        # type: ignore
+from ae.paths import move_path, path_folders, Collector     # type: ignore
+from ae.inspector import module_callable                    # type: ignore
 
 
-__version__ = '0.1.3'
+__version__ = '0.1.4'
 
 
 MOVES_SRC_FOLDER_NAME = 'ae_updater_moves'
@@ -62,7 +62,7 @@ def check_moves(src_folder: str = MOVES_SRC_FOLDER_NAME, dst_folder: str = "") -
                             then :data:`MOVES_SRC_FOLDER_NAME` will be used
                             for to check and do local file moves.
     :param dst_folder:      path to destination folder/directory where the files get moved to. If not specified
-                            or if you pass an empty string then the user data/preferences path will be used.
+                            or if you pass an empty string then the user data/preferences path ({usr}) will be used.
     :return:                list of moved files, with their destination path.
     """
     return move_path(src_folder, dst_folder)
@@ -75,7 +75,7 @@ def check_overwrites(src_folder: str = OVERWRITES_SRC_FOLDER_NAME, dst_folder: s
                             then :data:`OVERWRITES_SRC_FOLDER_NAME` will be used
                             for to check and move local file overwrites.
     :param dst_folder:      path to destination folder/directory where the files get moved to. If not specified
-                            or if you pass an empty string then the user data/preferences path will be used.
+                            or if you pass an empty string then the user data/preferences path ({usr}) will be used.
     :return:                list of moved files, with their destination path.
     """
     return move_path(src_folder, dst_folder, overwrite=True)
@@ -115,22 +115,27 @@ def check_all(move_src_folder: str = "", over_src_folder: str = "", dst_folder: 
     :param over_src_folder: path to source folder/directory where the files get moved from and overwritten to.
                             If not specified then :data:`OVERWRITES_SRC_FOLDER_NAME` will be used.
     :param dst_folder:      path to destination folder/directory where the files get moved to. If not specified
-                            or if you pass an empty string then the user data/preferences path will be used.
+                            or if you pass an empty string then the user data/preferences path ({usr}) will be used.
     :return:                list of moved and overwritten files, with their destination path.
     """
+    if not move_src_folder:
+        move_src_folder = MOVES_SRC_FOLDER_NAME
+    if not over_src_folder:
+        over_src_folder = OVERWRITES_SRC_FOLDER_NAME
+
     check_local_updates()
     check_local_bootstraps()
 
     moved = list()
 
-    coll = Collector()
-    coll.collect('{eme}', '{cwd}', '{usr}', append=move_src_folder or MOVES_SRC_FOLDER_NAME, only_first_of=())
-    for path in coll.paths:
-        moved += check_moves(src_folder=path, dst_folder=dst_folder)
+    coll = Collector(path_scanner=path_folders)
+    coll.collect('{ado}', '{cwd}', append=move_src_folder, only_first_of='prefix')
+    if coll.paths:
+        moved += check_moves(src_folder=coll.paths[0], dst_folder=dst_folder)
 
-    coll = Collector()
-    coll.collect('{eme}', '{cwd}', '{usr}', append=over_src_folder or MOVES_SRC_FOLDER_NAME, only_first_of=())
-    for path in coll.paths:
-        moved += check_moves(src_folder=path, dst_folder=dst_folder)
+    coll = Collector(path_scanner=path_folders)
+    coll.collect('{ado}', '{cwd}', append=over_src_folder, only_first_of='prefix')
+    if coll.paths:
+        moved += check_overwrites(src_folder=coll.paths[0], dst_folder=dst_folder)
 
     return moved
