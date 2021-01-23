@@ -41,11 +41,11 @@ app instances if you want to update ony :ref:`config-variables`, like
 import os
 from typing import List
 
-from ae.paths import move_path, path_folders, Collector     # type: ignore
-from ae.inspector import module_callable                    # type: ignore
+from ae.paths import move_files, path_folders, Collector                # type: ignore
+from ae.inspector import module_callable                                # type: ignore
 
 
-__version__ = '0.1.4'
+__version__ = '0.1.5'
 
 
 MOVES_SRC_FOLDER_NAME = 'ae_updater_moves'
@@ -58,27 +58,31 @@ BOOTSTRAP_MODULE_NAME = 'ae_bootstrap'
 def check_moves(src_folder: str = MOVES_SRC_FOLDER_NAME, dst_folder: str = "") -> List[str]:
     """ check on missing files to be moved from src_folder to the dst_folder.
 
-    :param src_folder:      path to source folder/directory where the files get moved from. If not specified
-                            then :data:`MOVES_SRC_FOLDER_NAME` will be used
-                            for to check and do local file moves.
+    :param src_folder:      path to source folder/directory where the files get moved from. If not specified then
+                            :data:`MOVES_SRC_FOLDER_NAME` will be used. Please note that the source folder itself will
+                            neither be moved nor removed (but will be empty after the operation finished).
     :param dst_folder:      path to destination folder/directory where the files get moved to. If not specified
                             or if you pass an empty string then the user data/preferences path ({usr}) will be used.
     :return:                list of moved files, with their destination path.
     """
-    return move_path(src_folder, dst_folder)
+    if not dst_folder:
+        dst_folder = "{usr}"
+    return move_files(src_folder, dst_folder)
 
 
 def check_overwrites(src_folder: str = OVERWRITES_SRC_FOLDER_NAME, dst_folder: str = "") -> List[str]:
     """ check on files to be moved from the source directory and overwritten within the destination directory.
 
-    :param src_folder:      path to source folder/directory where the files get moved from. If not specified
-                            then :data:`OVERWRITES_SRC_FOLDER_NAME` will be used
-                            for to check and move local file overwrites.
+    :param src_folder:      path to source folder/directory where the files get moved from. If not specified then
+                            :data:`MOVES_SRC_FOLDER_NAME` will be used. Please note that the source folder itself will
+                            neither be moved nor removed (but will be empty after the operation finished).
     :param dst_folder:      path to destination folder/directory where the files get moved to. If not specified
                             or if you pass an empty string then the user data/preferences path ({usr}) will be used.
-    :return:                list of moved files, with their destination path.
+    :return:                list of moved and possibly overwritten files, with their destination path.
     """
-    return move_path(src_folder, dst_folder, overwrite=True)
+    if not dst_folder:
+        dst_folder = "{usr}"
+    return move_files(src_folder, dst_folder, overwrite=True)
 
 
 def check_local_updates() -> bool:

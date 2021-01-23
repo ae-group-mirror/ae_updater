@@ -5,7 +5,7 @@ import tempfile
 
 import pytest
 
-from ae.base import file_content
+from ae.files import read_file_text
 from ae.paths import user_data_path
 from ae.updater import (
     MOVES_SRC_FOLDER_NAME, OVERWRITES_SRC_FOLDER_NAME, UPDATER_MODULE_NAME, BOOTSTRAP_MODULE_NAME,
@@ -77,15 +77,15 @@ class TestFileUpdates:
 
         if MOVES_SRC_FOLDER_NAME in src_dir:
             assert os.path.exists(files_to_move[0])
-            assert file_content(files_to_move[0]) == CONTENT0
+            assert read_file_text(files_to_move[0]) == CONTENT0
             dst_file = os.path.join(dst_dir, os.path.relpath(files_to_move[0], src_dir))
             assert os.path.exists(dst_file)
-            assert file_content(dst_file) == OLD_CONTENT0
+            assert read_file_text(dst_file) == OLD_CONTENT0
 
             assert not os.path.exists(files_to_move[1])
             dst_file = os.path.join(dst_dir, os.path.relpath(files_to_move[1], src_dir))
             assert os.path.exists(dst_file)
-            assert file_content(dst_file) == CONTENT1
+            assert read_file_text(dst_file) == CONTENT1
 
     def test_overwrites_to_parent_dir(self, files_to_move):
         src_dir = os.path.dirname(files_to_move[0])
@@ -121,12 +121,12 @@ class TestFileUpdates:
             assert not os.path.exists(files_to_move[0])
             dst_file = os.path.join(dst_dir, os.path.relpath(files_to_move[0], src_dir))
             assert os.path.exists(dst_file)
-            assert file_content(dst_file) == CONTENT0
+            assert read_file_text(dst_file) == CONTENT0
 
             assert not os.path.exists(files_to_move[1])
             dst_file = os.path.join(dst_dir, os.path.relpath(files_to_move[1], src_dir))
             assert os.path.exists(dst_file)
-            assert file_content(dst_file) == CONTENT1
+            assert read_file_text(dst_file) == CONTENT1
 
 
 def _create_module(tmp_dir, module_name):
