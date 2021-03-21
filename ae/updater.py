@@ -45,7 +45,7 @@ from ae.paths import move_files, path_folders, Collector                # type: 
 from ae.inspector import module_callable                                # type: ignore
 
 
-__version__ = '0.1.5'
+__version__ = '0.1.6'
 
 
 MOVES_SRC_FOLDER_NAME = 'ae_updater_moves'
@@ -133,12 +133,12 @@ def check_all(move_src_folder: str = "", over_src_folder: str = "", dst_folder: 
     moved = list()
 
     coll = Collector(path_scanner=path_folders)
-    coll.collect('{ado}', '{cwd}', append=move_src_folder, only_first_of='prefix')
+    coll.collect('{cwd}', append=move_src_folder, only_first_of='prefix')
     if coll.paths:
         moved += check_moves(src_folder=coll.paths[0], dst_folder=dst_folder)
 
     coll = Collector(path_scanner=path_folders)
-    coll.collect('{ado}', '{cwd}', append=over_src_folder, only_first_of='prefix')
+    coll.collect('{cwd}', append=over_src_folder, only_first_of='prefix')
     if coll.paths:
         moved += check_overwrites(src_folder=coll.paths[0], dst_folder=dst_folder)
 
