@@ -5,13 +5,14 @@ import tempfile
 
 import pytest
 
+from ae.base import INI_EXT
 from ae.files import read_file_text
 from ae.paths import user_data_path
 from ae.updater import (
     MOVES_SRC_FOLDER_NAME, OVERWRITES_SRC_FOLDER_NAME, UPDATER_MODULE_NAME, BOOTSTRAP_MODULE_NAME,
     check_moves, check_overwrites, check_local_updates, check_local_bootstraps, check_all)
 
-FILE0 = 'app.ini'
+FILE0 = "app" + INI_EXT
 CONTENT0 = "TEST FILE0 CONTENT"
 OLD_CONTENT0 = "OLD/LOCKED FILE0 CONTENT"
 
