@@ -45,7 +45,7 @@ from ae.paths import move_files, path_folders, Collector                # type: 
 from ae.inspector import module_callable                                # type: ignore
 
 
-__version__ = '0.1.7'
+__version__ = '0.2.7'
 
 
 MOVES_SRC_FOLDER_NAME = 'ae_updater_moves'
