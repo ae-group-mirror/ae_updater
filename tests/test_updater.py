@@ -23,7 +23,7 @@ CONTENT1 = "TEST FILE1 CONTENT"
 
 @pytest.fixture(params=[MOVES_SRC_FOLDER_NAME, OVERWRITES_SRC_FOLDER_NAME])
 def files_to_move(request, tmpdir):
-    """ create test files in source directory for to be moved and/or overwritten. """
+    """ create test files in source directory to be moved and/or overwritten. """
     src_dir = tmpdir.mkdir(request.param)
 
     src_file1 = src_dir.join(FILE0)
@@ -40,7 +40,7 @@ def files_to_move(request, tmpdir):
 
 
 def _create_file_at_destination(dst_folder):
-    """ create file0 at destination folder for to block move. """
+    """ create file0 at destination folder to block move. """
     dst_file = os.path.join(dst_folder, FILE0)
     with open(dst_file, 'w') as fp:
         fp.write(OLD_CONTENT0)

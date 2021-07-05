@@ -1,42 +1,43 @@
-""" application environment updater
+"""
+application environment updater
+===============================
 
-This module is providing helper functions for easy deployment of
-updates for your Python application.
+this module is providing check functions running on app startup for easy deployment of Python application updates.
 
-updater helper functions
-========================
+updater check functions
+-----------------------
 
-Update any files on the destination machine with the help of the functions
-:func:`check_moves` and :func:`check_overwrites`.
+update any files on the destination machine with the help of the check functions :func:`check_moves` and
+:func:`check_overwrites`.
 
-For more complex updates the function :func:`check_local_updates` checks
-if your deployment package contains a python update script
-that will be executed (and only one time) on the next startup
-of your application.
+the check function :func:`check_local_updates` checks if your deployment package contains a Python update script that
+will be executed (and only one time after an app update) on the next startup of your application.
 
-For a temporary work-around or bug-fix you can deploy your application
-update with a bootstrap python script which will be executed on every
-startup of your application. The detection and execution of such
-bootstrap script is done by the function :func:`check_local_bootstrap`-
+for a temporary work-around or bug-fix you can deploy your application update with a bootstrap Python script which will
+be executed on every startup of your application. the detection and execution of such bootstrap script is done by the
+function :func:`check_local_bootstrap`-
 
-The function :func:`check_all` does all the above checks and is recommended
-for to be used for standard applications, like so::
+the function :func:`check_all` combines all the above checks.
 
-    import python_and_3rd_party_libs
-    import ae.updater
-    import any_project_local_libs
+the following skeleton of a main app module demonstrates a typical usage of :func:`check_all`::
 
-    ae.updater.check_all()
+    from python_and_3rd_party_libs import ...
+    from ae.updater import check_all
+    from project_local_libs import ...
+
+    check_all()
 
     app = WhatEverApp(app_name=...)
-    app.add_option(...)
     ...
+    app.run_app()
 
-Make sure that :func:`check_all` get called before you initialize any
-app instances if you want to update ony :ref:`config-variables`, like
-:ref:`application status` or user preferences.
+replace the :func:`check_all` call with the needed check function(s) if your app only needs certain checks.
 
-..hint: More info you find in the doc-strings of the check functions.
+.. note::
+    make sure that the check function(s) get called before you initialize any app instances if you want to update ony
+    :ref:`config-variables`, like :ref:`application status` or user preferences.
+
+..hint: more info you find in the doc-strings of each of the check functions.
 """
 import os
 from typing import List
@@ -45,7 +46,7 @@ from ae.paths import move_files, path_folders, Collector                # type: 
 from ae.inspector import module_callable                                # type: ignore
 
 
-__version__ = '0.2.7'
+__version__ = '0.2.8'
 
 
 MOVES_SRC_FOLDER_NAME = 'ae_updater_moves'
@@ -86,10 +87,10 @@ def check_overwrites(src_folder: str = OVERWRITES_SRC_FOLDER_NAME, dst_folder: s
 
 
 def check_local_updates() -> bool:
-    """ check if ae_updater script exists in the current working directory for to be executed and deleted.
+    """ check if ae_updater script exists in the current working directory to be executed and deleted.
 
     .. note:
-        If the module :data:`UPDATER_MODULE_NAME` exists, is declaring a :func:`run_updater` function and that
+        ff the module :data:`UPDATER_MODULE_NAME` exists, is declaring a :func:`run_updater` function and that
         function is returning a non-empty return value (evaluating as boolean True) then the module will be
         automatically deleted after the execution of the function.
 
@@ -103,7 +104,7 @@ def check_local_updates() -> bool:
 
 
 def check_local_bootstraps() -> bool:
-    """ check if ae_bootstrap script exists in the current working directory for to be executed on app startup.
+    """ check if ae_bootstrap script exists in the current working directory to be executed on app startup.
 
     :return:                return value (True) of executed run_updater function (if module&function exists) else False.
     """
@@ -114,11 +115,11 @@ def check_local_bootstraps() -> bool:
 def check_all(move_src_folder: str = "", over_src_folder: str = "", dst_folder: str = "") -> List[str]:
     """ check all outstanding scripts to be executed and files to be moved/overwritten.
 
-    :param move_src_folder: path to source folder/directory where the files get moved from. If not specified
+    :param move_src_folder: path to source folder/directory where the files get moved from. if not specified
                             or if you pass an empty string then :data:`MOVES_SRC_FOLDER_NAME` will be used.
     :param over_src_folder: path to source folder/directory where the files get moved from and overwritten to.
-                            If not specified then :data:`OVERWRITES_SRC_FOLDER_NAME` will be used.
-    :param dst_folder:      path to destination folder/directory where the files get moved to. If not specified
+                            if not specified then :data:`OVERWRITES_SRC_FOLDER_NAME` will be used.
+    :param dst_folder:      path to destination folder/directory where the files get moved to. if not specified
                             or if you pass an empty string then the user data/preferences path ({usr}) will be used.
     :return:                list of moved and overwritten files, with their destination path.
     """
