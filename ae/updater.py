@@ -42,18 +42,33 @@ replace the :func:`check_all` call with the needed check function(s) if your app
 import os
 from typing import List
 
-from ae.paths import move_files, path_folders, Collector                # type: ignore
-from ae.inspector import module_callable                                # type: ignore
+from ae.paths import copy_files, move_files, path_folders, Collector                # type: ignore
+from ae.inspector import module_callable                                            # type: ignore
 
 
-__version__ = '0.2.8'
+__version__ = '0.2.9'
 
 
+COPIES_SRC_FOLDER_NAME = 'ae_updater_copies'
 MOVES_SRC_FOLDER_NAME = 'ae_updater_moves'
 OVERWRITES_SRC_FOLDER_NAME = 'ae_updater_overwrites'
 
 UPDATER_MODULE_NAME = 'ae_updater'
 BOOTSTRAP_MODULE_NAME = 'ae_bootstrap'
+
+
+def check_copies(src_folder: str = COPIES_SRC_FOLDER_NAME, dst_folder: str = "") -> List[str]:
+    """ check on new or missing files to be copied from src_folder to the dst_folder.
+
+    :param src_folder:      path to source folder/directory where the files get copied from. If not specified then
+                            :data:`COPIES_SRC_FOLDER_NAME` will be used.
+    :param dst_folder:      path to destination folder/directory where the files get copied to. If not specified
+                            or if you pass an empty string then the user data/preferences path ({usr}) will be used.
+    :return:                list of moved files, with their destination path.
+    """
+    if not dst_folder:
+        dst_folder = "{usr}"
+    return copy_files(src_folder, dst_folder)
 
 
 def check_moves(src_folder: str = MOVES_SRC_FOLDER_NAME, dst_folder: str = "") -> List[str]:
@@ -112,17 +127,22 @@ def check_local_bootstraps() -> bool:
     return func() if func else False
 
 
-def check_all(move_src_folder: str = "", over_src_folder: str = "", dst_folder: str = "") -> List[str]:
+def check_all(copy_src_folder: str = "", move_src_folder: str = "", over_src_folder: str = "",
+              dst_folder: str = "") -> List[str]:
     """ check all outstanding scripts to be executed and files to be moved/overwritten.
 
+    :param copy_src_folder: path to source folder/directory where the files get copied from. if not specified
+                            or if you pass an empty string then :data:`COPIES_SRC_FOLDER_NAME` will be used.
     :param move_src_folder: path to source folder/directory where the files get moved from. if not specified
                             or if you pass an empty string then :data:`MOVES_SRC_FOLDER_NAME` will be used.
     :param over_src_folder: path to source folder/directory where the files get moved from and overwritten to.
                             if not specified then :data:`OVERWRITES_SRC_FOLDER_NAME` will be used.
     :param dst_folder:      path to destination folder/directory where the files get moved to. if not specified
                             or if you pass an empty string then the user data/preferences path ({usr}) will be used.
-    :return:                list of moved and overwritten files, with their destination path.
+    :return:                list of processed (copied, moved or overwritten) files, with their destination path.
     """
+    if not copy_src_folder:
+        copy_src_folder = COPIES_SRC_FOLDER_NAME
     if not move_src_folder:
         move_src_folder = MOVES_SRC_FOLDER_NAME
     if not over_src_folder:
@@ -131,16 +151,21 @@ def check_all(move_src_folder: str = "", over_src_folder: str = "", dst_folder: 
     check_local_updates()
     check_local_bootstraps()
 
-    moved = list()
+    processed = list()
+
+    coll = Collector(path_scanner=path_folders)
+    coll.collect('{cwd}', append=copy_src_folder, only_first_of='prefix')
+    if coll.paths:
+        processed += check_copies(src_folder=coll.paths[0], dst_folder=dst_folder)
 
     coll = Collector(path_scanner=path_folders)
     coll.collect('{cwd}', append=move_src_folder, only_first_of='prefix')
     if coll.paths:
-        moved += check_moves(src_folder=coll.paths[0], dst_folder=dst_folder)
+        processed += check_moves(src_folder=coll.paths[0], dst_folder=dst_folder)
 
     coll = Collector(path_scanner=path_folders)
     coll.collect('{cwd}', append=over_src_folder, only_first_of='prefix')
     if coll.paths:
-        moved += check_overwrites(src_folder=coll.paths[0], dst_folder=dst_folder)
+        processed += check_overwrites(src_folder=coll.paths[0], dst_folder=dst_folder)
 
-    return moved
+    return processed

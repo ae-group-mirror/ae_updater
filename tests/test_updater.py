@@ -9,8 +9,9 @@ from ae.base import INI_EXT
 from ae.files import read_file_text
 from ae.paths import user_data_path
 from ae.updater import (
-    MOVES_SRC_FOLDER_NAME, OVERWRITES_SRC_FOLDER_NAME, UPDATER_MODULE_NAME, BOOTSTRAP_MODULE_NAME,
-    check_moves, check_overwrites, check_local_updates, check_local_bootstraps, check_all)
+    COPIES_SRC_FOLDER_NAME, MOVES_SRC_FOLDER_NAME, OVERWRITES_SRC_FOLDER_NAME,
+    UPDATER_MODULE_NAME, BOOTSTRAP_MODULE_NAME,
+    check_copies, check_moves, check_overwrites, check_local_updates, check_local_bootstraps, check_all)
 
 FILE0 = "app" + INI_EXT
 CONTENT0 = "TEST FILE0 CONTENT"
@@ -21,7 +22,7 @@ FILE1 = 'app.png'
 CONTENT1 = "TEST FILE1 CONTENT"
 
 
-@pytest.fixture(params=[MOVES_SRC_FOLDER_NAME, OVERWRITES_SRC_FOLDER_NAME])
+@pytest.fixture(params=[COPIES_SRC_FOLDER_NAME, MOVES_SRC_FOLDER_NAME, OVERWRITES_SRC_FOLDER_NAME])
 def files_to_move(request, tmpdir):
     """ create test files in source directory to be moved and/or overwritten. """
     src_dir = tmpdir.mkdir(request.param)
@@ -48,6 +49,46 @@ def _create_file_at_destination(dst_folder):
 
 
 class TestFileUpdates:
+    def test_copies_to_parent_dir(self, files_to_move):
+        src_dir = os.path.dirname(files_to_move[0])
+        dst_dir = os.path.join(src_dir, '..')
+        for src_file_path in files_to_move:
+            assert os.path.exists(src_file_path)
+            assert not os.path.exists(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir)))
+
+        copied_files = check_copies(src_folder=src_dir, dst_folder=dst_dir)
+        for src_file_path in files_to_move:
+            assert os.path.normpath(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in copied_files
+
+        if COPIES_SRC_FOLDER_NAME in src_dir:
+            for src_file_path in files_to_move:
+                assert os.path.exists(src_file_path)
+                assert os.path.exists(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir)))
+
+    def test_blocked_copies_to_parent_dir(self, files_to_move):
+        src_dir = os.path.dirname(files_to_move[0])
+        dst_dir = os.path.join(src_dir, '..')
+        dst_block_file = _create_file_at_destination(dst_dir)
+        assert os.path.exists(dst_block_file)
+        for src_file_path in files_to_move:
+            assert os.path.exists(src_file_path)
+            dst_file = os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))
+            assert dst_file == dst_block_file or not os.path.exists(dst_file)
+
+        assert len(check_moves(src_folder=src_dir, dst_folder=dst_dir)) == 1
+
+        if COPIES_SRC_FOLDER_NAME in src_dir:
+            assert os.path.exists(files_to_move[0])
+            assert read_file_text(files_to_move[0]) == CONTENT0
+            dst_file = os.path.join(dst_dir, os.path.relpath(files_to_move[0], src_dir))
+            assert os.path.exists(dst_file)
+            assert read_file_text(dst_file) == OLD_CONTENT0
+
+            assert not os.path.exists(files_to_move[1])
+            dst_file = os.path.join(dst_dir, os.path.relpath(files_to_move[1], src_dir))
+            assert os.path.exists(dst_file)
+            assert read_file_text(dst_file) == CONTENT1
+
     def test_moves_to_parent_dir(self, files_to_move):
         src_dir = os.path.dirname(files_to_move[0])
         dst_dir = os.path.join(src_dir, '..')
@@ -186,6 +227,25 @@ class TestCheckAll:
 
         shutil.rmtree(tmp_dir)
         os.chdir(cwd)
+
+    def test_file_copies_to_user_dir_via_check_all(self, files_to_move):
+        src_dir = os.path.dirname(files_to_move[0])
+        dst_dir = user_data_path()
+
+        copied = list()
+        try:
+            copied += check_all(copy_src_folder=src_dir)
+
+            for src_file_path in files_to_move:
+                assert os.path.exists(src_file_path)
+                assert os.path.exists(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir)))
+        finally:
+            for dst_file_path in copied:
+                dst_path = os.path.relpath(dst_file_path, dst_dir)
+                if os.path.exists(dst_file_path):
+                    os.remove(dst_file_path)
+                    if dst_path != os.path.basename(dst_file_path):
+                        shutil.rmtree(os.path.dirname(dst_file_path))
 
     def test_file_moves_to_user_dir_via_check_all(self, files_to_move):
         src_dir = os.path.dirname(files_to_move[0])
