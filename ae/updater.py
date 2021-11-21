@@ -43,10 +43,10 @@ import os
 from typing import List
 
 from ae.paths import copy_files, move_files, path_folders, Collector                # type: ignore
-from ae.inspector import module_callable                                            # type: ignore
+from ae.inspector import module_attr                                                # type: ignore
 
 
-__version__ = '0.2.9'
+__version__ = '0.2.10'
 
 
 COPIES_SRC_FOLDER_NAME = 'ae_updater_copies'
@@ -111,7 +111,7 @@ def check_local_updates() -> bool:
 
     :return:                return value (True) of executed run_updater method (if module&function exists), else False.
     """
-    _, func = module_callable(UPDATER_MODULE_NAME + ':run_updater')
+    func = module_attr(UPDATER_MODULE_NAME, 'run_updater')
     ret = func() if func else False
     if ret:
         os.remove(UPDATER_MODULE_NAME + ".py")
@@ -123,7 +123,7 @@ def check_local_bootstraps() -> bool:
 
     :return:                return value (True) of executed run_updater function (if module&function exists) else False.
     """
-    _, func = module_callable(BOOTSTRAP_MODULE_NAME + ':run_updater')
+    func = module_attr(BOOTSTRAP_MODULE_NAME, 'run_updater')
     return func() if func else False
 
 
@@ -151,7 +151,7 @@ def check_all(copy_src_folder: str = "", move_src_folder: str = "", over_src_fol
     check_local_updates()
     check_local_bootstraps()
 
-    processed = list()
+    processed = []
 
     coll = Collector(path_scanner=path_folders)
     coll.collect('{cwd}', append=copy_src_folder, only_first_of='prefix')

@@ -5,7 +5,7 @@ import tempfile
 
 import pytest
 
-from ae.base import INI_EXT
+from ae.base import INI_EXT, in_wd, norm_path, write_file
 from ae.files import read_file_text
 from ae.paths import user_data_path
 from ae.updater import (
@@ -43,8 +43,7 @@ def files_to_move(request, tmpdir):
 def _create_file_at_destination(dst_folder):
     """ create file0 at destination folder to block move. """
     dst_file = os.path.join(dst_folder, FILE0)
-    with open(dst_file, 'w') as fp:
-        fp.write(OLD_CONTENT0)
+    write_file(dst_file, OLD_CONTENT0)
     return dst_file
 
 
@@ -58,7 +57,7 @@ class TestFileUpdates:
 
         copied_files = check_copies(src_folder=src_dir, dst_folder=dst_dir)
         for src_file_path in files_to_move:
-            assert os.path.normpath(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in copied_files
+            assert norm_path(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in copied_files
 
         if COPIES_SRC_FOLDER_NAME in src_dir:
             for src_file_path in files_to_move:
@@ -98,7 +97,7 @@ class TestFileUpdates:
 
         moved_to_files = check_moves(src_folder=src_dir, dst_folder=dst_dir)
         for src_file_path in files_to_move:
-            assert os.path.normpath(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in moved_to_files
+            assert norm_path(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in moved_to_files
 
         if MOVES_SRC_FOLDER_NAME in src_dir:
             for src_file_path in files_to_move:
@@ -138,7 +137,7 @@ class TestFileUpdates:
 
         moved_to_files = check_overwrites(src_folder=src_dir, dst_folder=dst_dir)
         for src_file_path in files_to_move:
-            assert os.path.normpath(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in moved_to_files
+            assert norm_path(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in moved_to_files
 
         if OVERWRITES_SRC_FOLDER_NAME in src_dir:
             for src_file_path in files_to_move:
@@ -157,7 +156,7 @@ class TestFileUpdates:
 
         moved_to_files = check_overwrites(src_folder=src_dir, dst_folder=dst_dir)
         for src_file_path in files_to_move:
-            assert os.path.normpath(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in moved_to_files
+            assert norm_path(os.path.join(dst_dir, os.path.relpath(src_file_path, src_dir))) in moved_to_files
 
         if OVERWRITES_SRC_FOLDER_NAME in src_dir:
             assert not os.path.exists(files_to_move[0])
@@ -173,8 +172,7 @@ class TestFileUpdates:
 
 def _create_module(tmp_dir, module_name):
     fn = os.path.join(tmp_dir, module_name + '.py')
-    with open(fn, 'w') as fp:
-        fp.write("""def run_updater():\n    return True""")
+    write_file(fn, """def run_updater():\n    return True""")
 
     return fn
 
@@ -182,27 +180,15 @@ def _create_module(tmp_dir, module_name):
 @pytest.fixture
 def created_run_updater():
     """ create test module to be executed. """
-    cwd = os.getcwd()
-    tmp_dir = tempfile.mkdtemp()
-    os.chdir(tmp_dir)
-
-    yield _create_module(tmp_dir, UPDATER_MODULE_NAME)
-
-    shutil.rmtree(tmp_dir)
-    os.chdir(cwd)
+    with tempfile.TemporaryDirectory() as tmp_dir, in_wd(tmp_dir):
+        yield _create_module(tmp_dir, UPDATER_MODULE_NAME)
 
 
 @pytest.fixture
 def created_bootstrap():
     """ create test module to be executed. """
-    cwd = os.getcwd()
-    tmp_dir = tempfile.mkdtemp()
-    os.chdir(tmp_dir)
-
-    yield _create_module(tmp_dir, BOOTSTRAP_MODULE_NAME)
-
-    shutil.rmtree(tmp_dir)
-    os.chdir(cwd)
+    with tempfile.TemporaryDirectory() as tmp_dir, in_wd(tmp_dir):
+        yield _create_module(tmp_dir, BOOTSTRAP_MODULE_NAME)
 
 
 class TestRunUpdater:
@@ -219,20 +205,14 @@ class TestRunUpdater:
 
 class TestCheckAll:
     def test_nothing_to_do(self):
-        cwd = os.getcwd()
-        tmp_dir = tempfile.mkdtemp()
-        os.chdir(tmp_dir)
-
-        check_all()
-
-        shutil.rmtree(tmp_dir)
-        os.chdir(cwd)
+        with tempfile.TemporaryDirectory() as tmp_dir, in_wd(tmp_dir):
+            check_all()
 
     def test_file_copies_to_user_dir_via_check_all(self, files_to_move):
         src_dir = os.path.dirname(files_to_move[0])
         dst_dir = user_data_path()
 
-        copied = list()
+        copied = []
         try:
             copied += check_all(copy_src_folder=src_dir)
 
@@ -251,7 +231,7 @@ class TestCheckAll:
         src_dir = os.path.dirname(files_to_move[0])
         dst_dir = user_data_path()
 
-        moved = list()
+        moved = []
         try:
             moved += check_all(move_src_folder=src_dir)
 
@@ -270,7 +250,7 @@ class TestCheckAll:
         src_dir = os.path.dirname(files_to_move[0])
         dst_dir = user_data_path()
 
-        moved = list()
+        moved = []
         try:
             moved += check_all(over_src_folder=src_dir)
 
