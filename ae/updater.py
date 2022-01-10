@@ -46,7 +46,7 @@ from ae.paths import copy_files, move_files, path_folders, Collector            
 from ae.inspector import module_attr                                                # type: ignore
 
 
-__version__ = '0.2.10'
+__version__ = '0.3.10'
 
 
 COPIES_SRC_FOLDER_NAME = 'ae_updater_copies'
