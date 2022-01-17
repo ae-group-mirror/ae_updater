@@ -1,12 +1,12 @@
-<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae V0.2.85 -->
-<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev_tpl_namespace_root V0.3.6 -->
-# updater 0.3.10
+<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project ae.ae V0.3.85 -->
+<!-- THIS FILE IS EXCLUSIVELY MAINTAINED by the project tpl_namespace_root V0.3.7 -->
+# updater 0.3.11
 
 [![GitLab develop](https://img.shields.io/gitlab/pipeline/ae-group/ae_updater/develop?logo=python)](
     https://gitlab.com/ae-group/ae_updater)
 [![LatestPyPIrelease](
-    https://img.shields.io/gitlab/pipeline/ae-group/ae_updater/release0.2.10?logo=python)](
-    https://gitlab.com/ae-group/ae_updater/-/tree/release0.2.10)
+    https://img.shields.io/gitlab/pipeline/ae-group/ae_updater/release0.3.10?logo=python)](
+    https://gitlab.com/ae-group/ae_updater/-/tree/release0.3.10)
 [![PyPIVersions](https://img.shields.io/pypi/v/ae_updater)](
     https://pypi.org/project/ae-updater/#history)
 

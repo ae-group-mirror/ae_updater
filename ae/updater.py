@@ -42,19 +42,20 @@ replace the :func:`check_all` call with the needed check function(s) if your app
 import os
 from typing import List
 
+from ae.base import PACKAGE_INCLUDE_FILES_PREFIX, PY_EXT                            # type: ignore
 from ae.paths import copy_files, move_files, path_folders, Collector                # type: ignore
 from ae.inspector import module_attr                                                # type: ignore
 
 
-__version__ = '0.3.10'
+__version__ = '0.3.11'
 
 
-COPIES_SRC_FOLDER_NAME = 'ae_updater_copies'
-MOVES_SRC_FOLDER_NAME = 'ae_updater_moves'
-OVERWRITES_SRC_FOLDER_NAME = 'ae_updater_overwrites'
+COPIES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_copies'
+MOVES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_moves'
+OVERWRITES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_overwrites'
 
-UPDATER_MODULE_NAME = 'ae_updater'
-BOOTSTRAP_MODULE_NAME = 'ae_bootstrap'
+UPDATER_MODULE_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater'
+BOOTSTRAP_MODULE_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'bootstrap'
 
 
 def check_copies(src_folder: str = COPIES_SRC_FOLDER_NAME, dst_folder: str = "") -> List[str]:
@@ -114,7 +115,7 @@ def check_local_updates() -> bool:
     func = module_attr(UPDATER_MODULE_NAME, 'run_updater')
     ret = func() if func else False
     if ret:
-        os.remove(UPDATER_MODULE_NAME + ".py")
+        os.remove(UPDATER_MODULE_NAME + PY_EXT)
     return ret
 
 
