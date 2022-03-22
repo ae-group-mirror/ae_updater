@@ -47,7 +47,7 @@ from ae.paths import copy_files, move_files, path_folders, Collector            
 from ae.inspector import module_attr                                                # type: ignore
 
 
-__version__ = '0.3.11'
+__version__ = '0.3.12'
 
 
 COPIES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_copies'
@@ -112,7 +112,7 @@ def check_local_updates() -> bool:
 
     :return:                return value (True) of executed run_updater method (if module&function exists), else False.
     """
-    func = module_attr(UPDATER_MODULE_NAME, 'run_updater')
+    func = module_attr(UPDATER_MODULE_NAME, attr_name='run_updater')
     ret = func() if func else False
     if ret:
         os.remove(UPDATER_MODULE_NAME + PY_EXT)
@@ -124,7 +124,7 @@ def check_local_bootstraps() -> bool:
 
     :return:                return value (True) of executed run_updater function (if module&function exists) else False.
     """
-    func = module_attr(BOOTSTRAP_MODULE_NAME, 'run_updater')
+    func = module_attr(BOOTSTRAP_MODULE_NAME, attr_name='run_updater')
     return func() if func else False
 
 
