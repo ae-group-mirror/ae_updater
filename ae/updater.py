@@ -42,12 +42,11 @@ replace the :func:`check_all` call with the needed check function(s) if your app
 import os
 from typing import List
 
-from ae.base import PACKAGE_INCLUDE_FILES_PREFIX, PY_EXT                            # type: ignore
+from ae.base import PACKAGE_INCLUDE_FILES_PREFIX, PY_EXT, module_attr               # type: ignore
 from ae.paths import copy_files, move_files, path_folders, Collector                # type: ignore
-from ae.inspector import module_attr                                                # type: ignore
 
 
-__version__ = '0.3.12'
+__version__ = '0.3.13'
 
 
 COPIES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_copies'
