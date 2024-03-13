@@ -43,10 +43,10 @@ import os
 from typing import List
 
 from ae.base import PACKAGE_INCLUDE_FILES_PREFIX, PY_EXT, module_attr               # type: ignore
-from ae.paths import copy_files, move_files, path_folders, Collector                # type: ignore
+from ae.paths import copy_files, move_files, coll_folders, Collector                # type: ignore
 
 
-__version__ = '0.3.13'
+__version__ = '0.3.14'
 
 
 COPIES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_copies'
@@ -153,17 +153,17 @@ def check_all(copy_src_folder: str = "", move_src_folder: str = "", over_src_fol
 
     processed = []
 
-    coll = Collector(path_scanner=path_folders)
+    coll = Collector(item_collector=coll_folders)
     coll.collect('{cwd}', append=copy_src_folder, only_first_of='prefix')
     if coll.paths:
         processed += check_copies(src_folder=coll.paths[0], dst_folder=dst_folder)
 
-    coll = Collector(path_scanner=path_folders)
+    coll = Collector(item_collector=coll_folders)
     coll.collect('{cwd}', append=move_src_folder, only_first_of='prefix')
     if coll.paths:
         processed += check_moves(src_folder=coll.paths[0], dst_folder=dst_folder)
 
-    coll = Collector(path_scanner=path_folders)
+    coll = Collector(item_collector=coll_folders)
     coll.collect('{cwd}', append=over_src_folder, only_first_of='prefix')
     if coll.paths:
         processed += check_overwrites(src_folder=coll.paths[0], dst_folder=dst_folder)
