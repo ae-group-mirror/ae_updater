@@ -13,9 +13,9 @@ update any files on the destination machine with the help of the check functions
 the check function :func:`check_local_updates` checks if your deployment package contains a Python update script that
 will be executed (and only one time after an app update) on the next startup of your application.
 
-for a temporary work-around or bug-fix you can deploy your application update with a bootstrap Python script which will
-be executed on every startup of your application. the detection and execution of such bootstrap script is done by the
-function :func:`check_local_bootstrap`-
+for a temporary work-around or bug-fix you can deploy your application with a Python script which will
+be executed on every startup of your application. the detection and execution of such pre-app-run-script is done by
+the function :func:`check_local_pre_app_runs`-
 
 the function :func:`check_all` combines all the above checks.
 
@@ -46,7 +46,7 @@ from ae.base import PACKAGE_INCLUDE_FILES_PREFIX, PY_EXT, module_attr           
 from ae.paths import copy_files, move_files, coll_folders, Collector                # type: ignore
 
 
-__version__ = '0.3.14'
+__version__ = '0.3.15'
 
 
 COPIES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_copies'
@@ -54,7 +54,7 @@ MOVES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_moves'
 OVERWRITES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_overwrites'
 
 UPDATER_MODULE_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater'
-BOOTSTRAP_MODULE_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'bootstrap'
+PRE_APP_MODULE_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'pre_app_run'
 
 
 def check_copies(src_folder: str = COPIES_SRC_FOLDER_NAME, dst_folder: str = "") -> List[str]:
@@ -118,12 +118,12 @@ def check_local_updates() -> bool:
     return ret
 
 
-def check_local_bootstraps() -> bool:
-    """ check if ae_bootstrap script exists in the current working directory to be executed on app startup.
+def check_local_pre_app_runs() -> bool:
+    """ check if a pre-app-run-script exists in the current working directory to be executed on/before app startup.
 
     :return:                return value (True) of executed run_updater function (if module&function exists) else False.
     """
-    func = module_attr(BOOTSTRAP_MODULE_NAME, attr_name='run_updater')
+    func = module_attr(PRE_APP_MODULE_NAME, attr_name='run_updater')
     return func() if func else False
 
 
@@ -149,7 +149,7 @@ def check_all(copy_src_folder: str = "", move_src_folder: str = "", over_src_fol
         over_src_folder = OVERWRITES_SRC_FOLDER_NAME
 
     check_local_updates()
-    check_local_bootstraps()
+    check_local_pre_app_runs()
 
     processed = []
 
