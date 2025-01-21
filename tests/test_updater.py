@@ -10,8 +10,8 @@ from ae.files import read_file_text
 from ae.paths import user_data_path
 from ae.updater import (
     COPIES_SRC_FOLDER_NAME, MOVES_SRC_FOLDER_NAME, OVERWRITES_SRC_FOLDER_NAME,
-    UPDATER_MODULE_NAME, BOOTSTRAP_MODULE_NAME,
-    check_copies, check_moves, check_overwrites, check_local_updates, check_local_bootstraps, check_all)
+    UPDATER_MODULE_NAME, PRE_APP_MODULE_NAME,
+    check_copies, check_moves, check_overwrites, check_local_updates, check_local_pre_app_runs, check_all)
 
 FILE0 = "app" + INI_EXT
 CONTENT0 = "TEST FILE0 CONTENT"
@@ -185,10 +185,10 @@ def created_run_updater():
 
 
 @pytest.fixture
-def created_bootstrap():
+def created_pre_app_run():
     """ create test module to be executed. """
     with tempfile.TemporaryDirectory() as tmp_dir, in_wd(tmp_dir):
-        yield _create_module(tmp_dir, BOOTSTRAP_MODULE_NAME)
+        yield _create_module(tmp_dir, PRE_APP_MODULE_NAME)
 
 
 class TestRunUpdater:
@@ -197,10 +197,10 @@ class TestRunUpdater:
         check_local_updates()
         assert not os.path.exists(created_run_updater)
 
-    def test_bootstrap(self, created_bootstrap):
-        assert os.path.exists(created_bootstrap)
-        check_local_bootstraps()
-        assert os.path.exists(created_bootstrap)
+    def test_pre_app_runs(self, created_pre_app_run):
+        assert os.path.exists(created_pre_app_run)
+        check_local_pre_app_runs()
+        assert os.path.exists(created_pre_app_run)
 
 
 class TestCheckAll:
@@ -270,7 +270,7 @@ class TestCheckAll:
         check_all()
         assert not os.path.exists(created_run_updater)
 
-    def test_bootstrap_via_check_all(self, created_bootstrap):
-        assert os.path.exists(created_bootstrap)
+    def test_pre_app_runs_via_check_all(self, created_pre_app_run):
+        assert os.path.exists(created_pre_app_run)
         check_all()
-        assert os.path.exists(created_bootstrap)
+        assert os.path.exists(created_pre_app_run)
