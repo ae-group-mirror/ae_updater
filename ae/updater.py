@@ -11,17 +11,17 @@ updater check functions
 
 automatically copy, move or update any files on the destination machine with the help of the helper functions
 :func:`check_copies` and :func:`check_moves`. these functions can be restricted to copy/move only the files that
-are not exist in the destination folder (while protecting already existing files from being overwritten).
+do not exist in the destination folder (while protecting already existing files from being overwritten).
 
-if your app need to execute a Python pre-app-run-script on every startup of your application, then simply call
+if your app needs to execute a Python pre-app-run-script on every startup of your application, then simply call
 the function :func:`check_local_pre_app_runs`, which will check if an importable and executable module
-with the name specified by the :data:`PRE_APP_MODULE_NAME` cpmstamt exists and contains a function with the
+with the name specified by the :data:`PRE_APP_MODULE_NAME` constant exists and contains a function with the
 name `run_updater`.
 
 the function :func:`check_local_updates` checks if a (newly added) update script/module with the name specified by the
 :data:`UPDATER_MODULE_NAME` constant exists, and if yes, it imports this module and executes the function `run_updater`
-declared in it. after the successful execution the update module will be deleted. this one-time execution feature can
-be used e.g. to deploy and configure more complex updates, like e.g. to adapt an existing app installation,
+declared in it. after the successful execution, the update module will be deleted. this one-time execution feature can
+be used e.g., to deploy and configure more complex updates, or to adapt an existing app installation,
 respectively their resources and settings.
 
 the function :func:`check_all` combines all the above update checks and executions.
@@ -29,7 +29,7 @@ the function :func:`check_all` combines all the above update checks and executio
 ..hint: more info on the update helper functions provided by this portion, you find in their respective doc-strings.
 
 any of these update check helper functions has to be imported and executed before the loading and initialization
-of the updatable code modules and resources, e.g. like so::
+of the updatable code modules and resources, e.g., like so::
 
     from ae.updater import check_all
     check_all()
@@ -38,14 +38,14 @@ of the updatable code modules and resources, e.g. like so::
     ...
     initialize_updatable_app_resources()
 
-if your app only has to support one or some of the update/pre-app-run features then replace in the above code example
-the :func:`check_all` with the needed check function(s).
+if your app only has to support one or some of the update/pre-app-run features, then replace in the above code example
+the :func:`check_all` with the necessary check function(s).
 
 .. note::
     the :mod:`ae.core` is calling :func:`check_all` automatically on start of your console or GUI app
     on initialization of the main app :class:`~ae.core.AppBase` class instance.
 
-    additionally it extends the :data:`~ae.paths.PATH_PLACEHOLDERS` with OS-specific
+    additionally, it extends the :data:`~ae.paths.PATH_PLACEHOLDERS` with OS-specific
     system paths (like e.g. {downloads}).
 
     to use OS-specific :data:`~ae.paths.PATH_PLACEHOLDERS` ids as folder argument values for apps not based on the
@@ -85,7 +85,7 @@ from ae.base import PACKAGE_INCLUDE_FILES_PREFIX, PY_EXT, dedefuse, module_attr,
 from ae.paths import copy_files, move_files, coll_folders, Collector                            # type: ignore
 
 
-__version__ = '0.3.16'
+__version__ = '0.3.17'
 
 
 COPIES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_copies'            #: copies if not exists dir name
@@ -106,17 +106,17 @@ def check_all(copy_src_path: str = COPIES_SRC_FOLDER_NAME, copy_over_src_path: s
               dst_folder: str = "{usr}") -> List[str]:
     """ check all outstanding scripts to be executed and files to be moved/overwritten.
 
-    :param copy_src_path:       path to source folder/directory where the files get copied from. if not specified
-                                or if you pass an empty string then :data:`COPIES_SRC_FOLDER_NAME` will be used.
-    :param copy_over_src_path:  path to source folder/directory where the files get copied from and overwritten to.
-                                if not specified then :data:`COPY_OVER_SRC_FOLDER_NAME` will be used.
-    :param move_src_path:       path to source folder/directory where the files get moved from. if not specified
-                                or if you pass an empty string then :data:`MOVES_SRC_FOLDER_NAME` will be used.
-    :param move_over_src_path:  path to source folder/directory where the files get moved from and overwritten to.
-                                if not specified then :data:`MOVE_OVER_SRC_FOLDER_NAME` will be used.
-    :param dst_folder:          path to destination folder/directory where the files get moved to. if not specified
-                                or if you pass an empty string then the user data/preferences path ({usr}) will be used.
-                                this argument may get overwritten for source folder names specifying the
+    :param copy_src_path:       path to the source folder / directory where the files get copied from. if not specified
+                                or if you pass an empty string, then :data:`COPIES_SRC_FOLDER_NAME` will be used.
+    :param copy_over_src_path:  path to the source folder / directory where the files get copied from and overwritten
+                                to. if not specified then :data:`COPY_OVER_SRC_FOLDER_NAME` will be used.
+    :param move_src_path:       path to the source folder / directory where the files get moved from. if not specified
+                                or if you pass an empty string, then :data:`MOVES_SRC_FOLDER_NAME` will be used.
+    :param move_over_src_path:  path to the source folder / directory where the files get moved from and overwritten to.
+                                if not specified, then :data:`MOVE_OVER_SRC_FOLDER_NAME` will be used.
+    :param dst_folder:          path to the destination folder / directory where the files get moved to. if not
+                                specified or if you pass an empty string, then the user data/preferences path ({usr})
+                                will be used. this argument may get overwritten for source folder names specifying the
                                 data-driven :data:`UPDATER_ARG_DST_PATH` argument.
     :return:                    list of processed (copied, moved or overwritten) files, with their destination path.
     """
@@ -136,14 +136,14 @@ def check_all(copy_src_path: str = COPIES_SRC_FOLDER_NAME, copy_over_src_path: s
 def check_copies(src_path: str = COPIES_SRC_FOLDER_NAME, dst_path: str = "{usr}", overwrite: bool = False) -> List[str]:
     """ check on new or missing files to be copied from src_folder to the dst_folder.
 
-    :param src_path:            path to source folder/directory where the files get copied from. If not specified then
-                                :data:`COPIES_SRC_FOLDER_NAME` will be used.
-    :param dst_path:            path to destination folder/directory where the files get copied to. If not specified
-                                or if you pass an empty string then the user data/preferences path ({usr}) will be used.
-                                this argument may get overwritten for source folder names specifying the
+    :param src_path:            path to the source folder / directory where the files get copied from. if not specified
+                                then :data:`COPIES_SRC_FOLDER_NAME` will be used.
+    :param dst_path:            path to the destination folder / directory where the files get copied to. if not
+                                specified or if you pass an empty string, then the user data/preferences path ({usr})
+                                will be used. this argument may get overwritten for source folder names specifying the
                                 data-driven :data:`UPDATER_ARG_DST_PATH` argument.
     :param overwrite:           pass True to overwrite existing files in the destination folder/directory. on False the
-                                files will only get copied if they not exist in the destination.
+                                files will only get copied if they do not exist in the destination.
     :return:                    list of copied files, with their destination path.
     """
     processed = []
@@ -155,15 +155,15 @@ def check_copies(src_path: str = COPIES_SRC_FOLDER_NAME, dst_path: str = "{usr}"
 def check_moves(src_path: str = MOVES_SRC_FOLDER_NAME, dst_path: str = "{usr}", overwrite: bool = False) -> List[str]:
     """ check on missing files to be moved from src_folder to the dst_folder.
 
-    :param src_path:            path to source folder/directory where the files get moved from. If not specified then
-                                :data:`MOVES_SRC_FOLDER_NAME` will be used. Please note that the source folder itself
-                                will neither be moved nor removed (but will be empty after the operation finished).
-    :param dst_path:            path to destination folder/directory where the files get moved to. If not specified
-                                or if you pass an empty string then the user data/preferences path ({usr}) will be used.
-                                this argument may get overwritten for source folder names specifying the
+    :param src_path:            path to the source folder / directory where the files get moved from. if not specified,
+                                then :data:`MOVES_SRC_FOLDER_NAME` will be used. note that the source folder itself will
+                                neither be moved nor removed (but will be empty after the operation is finished).
+    :param dst_path:            path to the destination folder/directory where the files get moved to. if not specified
+                                or if you pass an empty string, then the user data/preferences path ({usr}) will be
+                                used. this argument may get overwritten for source folder names specifying the
                                 data-driven :data:`UPDATER_ARG_DST_PATH` argument.
     :param overwrite:           pass True to overwrite existing files in the destination folder/directory. on False the
-                                files will only get moved if they not exist in the destination.
+                                files will only get moved if they do not exist in the destination.
     :return:                    list of moved files, with their destination path.
     """
     processed = []
@@ -214,7 +214,7 @@ def source_destination_paths(src_folder_prefix: str, default_dst_folder: str) ->
     paths = []
 
     coll = Collector(item_collector=coll_folders)
-    coll.collect('{cwd}', append=src_folder_prefix + '*', only_first_of='prefix')
+    coll.collect('{cwd}', append=src_folder_prefix + '*')
     for src_path in coll.paths:
         _folder_prefix, *folder_name_args = src_path.split(UPDATER_ARGS_SEP)
         dst_path = default_dst_folder
