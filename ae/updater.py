@@ -67,7 +67,7 @@ via two optional arguments specified in the name of the source folder.
 in order to specify individual destination OS and path, append the string :data:`UPDATER_ARGS_SEP` to the folder name
 directly followed by the argument name and value.
 
-the argument name string :data:`UPDATER_ARG_OS_PLATFORM` followed by the :data:`platform id <ae.base.os_platform>`
+the argument name string :data:`UPDATER_ARG_OS_PLATFORM` followed by the :data:`platform id <ae.system.os_platform>`
 restricts the copy/move operations for a certain OS.
 
 to overwrite the default destination folder/path of the copy/move operations for a source folder, put the string
@@ -81,11 +81,12 @@ will only be moved to the destination folder if the app is running on Android OS
 import os
 from typing import List
 
-from ae.base import PACKAGE_INCLUDE_FILES_PREFIX, PY_EXT, dedefuse, module_attr, os_platform    # type: ignore
+from ae.base import PACKAGE_INCLUDE_FILES_PREFIX, PY_EXT, dedefuse                              # type: ignore
+from ae.system import module_attr, os_platform                                                  # type: ignore
 from ae.paths import copy_files, move_files, coll_folders, Collector                            # type: ignore
 
 
-__version__ = '0.3.17'
+__version__ = '0.3.18'
 
 
 COPIES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_copies'            #: copies if not exists dir name
@@ -184,7 +185,7 @@ def check_local_updates() -> bool:
                                 :data:`UPDATER_MODULE_NAME` can be loaded/imported and contains this function)
                                 else False.
     """
-    func = module_attr(UPDATER_MODULE_NAME, attr_name='run_updater')
+    func = module_attr(UPDATER_MODULE_NAME, 'run_updater')
     ret = func() if func else False
     if ret:
         os.remove(UPDATER_MODULE_NAME + PY_EXT)
@@ -198,7 +199,7 @@ def check_local_pre_app_runs() -> bool:
                                 :data:`PRE_APP_MODULE_NAME` can be loaded/imported and contains this function)
                                 else False.
     """
-    func = module_attr(PRE_APP_MODULE_NAME, attr_name='run_updater')
+    func = module_attr(PRE_APP_MODULE_NAME, 'run_updater')
     return func() if func else False
 
 
