@@ -86,7 +86,7 @@ from ae.system import module_attr, os_platform                                  
 from ae.paths import copy_files, move_files, coll_folders, Collector                            # type: ignore
 
 
-__version__ = '0.3.18'
+__version__ = '0.3.19'
 
 
 COPIES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_copies'            #: copies if not exists dir name
@@ -210,7 +210,7 @@ def source_destination_paths(src_folder_prefix: str, default_dst_folder: str) ->
     :param default_dst_folder:  destination folder default (if not specified in folder-name-args).
     :return:                    list of source and destination folders to process.
     """
-    if src_folder_prefix.endswith('/'):
+    if src_folder_prefix.endswith("/"):
         src_folder_prefix = src_folder_prefix[:-1]
     paths = []
 

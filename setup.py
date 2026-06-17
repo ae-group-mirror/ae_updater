@@ -1,4 +1,4 @@
-# THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.project_tpls v0.3.77
+# THIS FILE IS EXCLUSIVELY MAINTAINED by the project aedev.project_tpls v0.3.79
 """ setup of ae namespace module portion updater: application environment updater. """
 import sys
 # noinspection PyUnresolvedReferences
@@ -77,7 +77,7 @@ setup_kwargs = {
     },
     'python_requires': '>=3.12',
     'url': 'https://gitlab.com/ae-group/ae_updater',
-    'version': '0.3.18',
+    'version': '0.3.19',
     'zip_safe': True,
 }
 
