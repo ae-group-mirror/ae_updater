@@ -79,14 +79,13 @@ for example, the files in a folder with the name `ae_updater_moves___OnOS__andro
 will only be moved to the destination folder if the app is running on Android OS.
 """
 import os
-from typing import List
 
 from ae.base import PACKAGE_INCLUDE_FILES_PREFIX, PY_EXT, dedefuse                              # type: ignore
 from ae.system import module_attr, os_platform                                                  # type: ignore
 from ae.paths import copy_files, move_files, coll_folders, Collector                            # type: ignore
 
 
-__version__ = '0.3.19'
+__version__ = '0.3.20'
 
 
 COPIES_SRC_FOLDER_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater_copies'            #: copies if not exists dir name
@@ -104,7 +103,7 @@ UPDATER_MODULE_NAME = PACKAGE_INCLUDE_FILES_PREFIX + 'updater'                  
 
 def check_all(copy_src_path: str = COPIES_SRC_FOLDER_NAME, copy_over_src_path: str = COPY_OVER_SRC_FOLDER_NAME,
               move_src_path: str = MOVES_SRC_FOLDER_NAME, move_over_src_path: str = MOVE_OVER_SRC_FOLDER_NAME,
-              dst_folder: str = "{usr}") -> List[str]:
+              dst_folder: str = "{usr}") -> list[str]:
     """ check all outstanding scripts to be executed and files to be moved/overwritten.
 
     :param copy_src_path:       path to the source folder / directory where the files get copied from. if not specified
@@ -134,7 +133,7 @@ def check_all(copy_src_path: str = COPIES_SRC_FOLDER_NAME, copy_over_src_path: s
     return processed
 
 
-def check_copies(src_path: str = COPIES_SRC_FOLDER_NAME, dst_path: str = "{usr}", overwrite: bool = False) -> List[str]:
+def check_copies(src_path: str = COPIES_SRC_FOLDER_NAME, dst_path: str = "{usr}", overwrite: bool = False) -> list[str]:
     """ check on new or missing files to be copied from src_folder to the dst_folder.
 
     :param src_path:            path to the source folder / directory where the files get copied from. if not specified
@@ -153,7 +152,7 @@ def check_copies(src_path: str = COPIES_SRC_FOLDER_NAME, dst_path: str = "{usr}"
     return processed
 
 
-def check_moves(src_path: str = MOVES_SRC_FOLDER_NAME, dst_path: str = "{usr}", overwrite: bool = False) -> List[str]:
+def check_moves(src_path: str = MOVES_SRC_FOLDER_NAME, dst_path: str = "{usr}", overwrite: bool = False) -> list[str]:
     """ check on missing files to be moved from src_folder to the dst_folder.
 
     :param src_path:            path to the source folder / directory where the files get moved from. if not specified,
