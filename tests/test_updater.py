@@ -2,15 +2,13 @@
 import os
 import shutil
 import tempfile
-from typing import cast
 from unittest.mock import patch
 
 import pytest
 
 from ae.base import (
     defuse, in_wd, norm_path, os_path_basename, os_path_dirname, os_path_isfile, os_path_join, os_path_relpath,
-    write_file)
-from ae.files import read_file_text
+    read_file, write_file)
 from ae.paths import PATH_PLACEHOLDERS, normalize, user_data_path
 
 
@@ -253,12 +251,12 @@ class TestFileUpdates:
             assert os_path_isfile(files_to_upd[0])
             dst_file = os_path_join(dst_dir, os_path_relpath(files_to_upd[0], src_dir))
             assert os_path_isfile(dst_file)
-            assert read_file_text(dst_file) == TST_CONTENT0
+            assert read_file(dst_file) == TST_CONTENT0
 
             assert os_path_isfile(files_to_upd[1])
             dst_file = os_path_join(dst_dir, os_path_relpath(files_to_upd[1], src_dir))
             assert os_path_isfile(dst_file)
-            assert read_file_text(dst_file) == TST_CONTENT1
+            assert read_file(dst_file) == TST_CONTENT1
 
     def test_copies_to_parent_dir(self, files_to_upd):
         src_dir = os_path_dirname(files_to_upd[0])
@@ -290,15 +288,15 @@ class TestFileUpdates:
 
         if 'ae_updater_copies' in src_dir:
             assert os_path_isfile(files_to_upd[0])
-            assert read_file_text(files_to_upd[0]) == TST_CONTENT0
+            assert read_file(files_to_upd[0]) == TST_CONTENT0
             dst_file = os_path_join(dst_dir, os_path_relpath(files_to_upd[0], src_dir))
             assert os_path_isfile(dst_file)
-            assert read_file_text(dst_file) == OLD_CONTENT0
+            assert read_file(dst_file) == OLD_CONTENT0
 
             assert os_path_isfile(files_to_upd[1])
             dst_file = os_path_join(dst_dir, os_path_relpath(files_to_upd[1], src_dir))
             assert os_path_isfile(dst_file)
-            assert read_file_text(dst_file) == TST_CONTENT1
+            assert read_file(dst_file) == TST_CONTENT1
 
     def test_moves_over_to_parent_dir(self, files_to_upd):
         src_dir = os_path_dirname(files_to_upd[0])
@@ -334,12 +332,12 @@ class TestFileUpdates:
             assert not os_path_isfile(files_to_upd[0])
             dst_file = os_path_join(dst_dir, os_path_relpath(files_to_upd[0], src_dir))
             assert os_path_isfile(dst_file)
-            assert read_file_text(dst_file) == TST_CONTENT0
+            assert read_file(dst_file) == TST_CONTENT0
 
             assert not os_path_isfile(files_to_upd[1])
             dst_file = os_path_join(dst_dir, os_path_relpath(files_to_upd[1], src_dir))
             assert os_path_isfile(dst_file)
-            assert read_file_text(dst_file) == TST_CONTENT1
+            assert read_file(dst_file) == TST_CONTENT1
 
     def test_moves_to_parent_dir(self, files_to_upd):
         src_dir = os_path_dirname(files_to_upd[0])
@@ -371,19 +369,19 @@ class TestFileUpdates:
 
         if 'ae_updater_moves' in src_dir:
             assert os_path_isfile(files_to_upd[0])
-            assert read_file_text(files_to_upd[0]) == TST_CONTENT0
+            assert read_file(files_to_upd[0]) == TST_CONTENT0
             dst_file = os_path_join(dst_dir, os_path_relpath(files_to_upd[0], src_dir))
             assert os_path_isfile(dst_file)
-            assert read_file_text(dst_file) == OLD_CONTENT0
+            assert read_file(dst_file) == OLD_CONTENT0
 
             assert not os_path_isfile(files_to_upd[1])
             dst_file = os_path_join(dst_dir, os_path_relpath(files_to_upd[1], src_dir))
             assert os_path_isfile(dst_file)
-            assert read_file_text(dst_file) == TST_CONTENT1
+            assert read_file(dst_file) == TST_CONTENT1
 
 
 def _create_module(tmp_dir, module_name):
-    fn = cast(str, os_path_join(tmp_dir, module_name + '.py'))
+    fn = os_path_join(tmp_dir, module_name + '.py')
     write_file(fn, """def run_updater():\n    return True""")
 
     return fn
